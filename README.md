@@ -94,3 +94,10 @@ How it stays safe:
 
 Test by hand: open Lab Booking, choose a date that already has a booking -> that slot shows "Already booked" with no page reload. Submit a booking -> green message
 appears in place (Network tab: one `fetch` request, `labsite_last_purpose` cookie set). Go to *My Class Bookings* -> Delete -> the row disappears without a reload.
+
+
+## Deployment settings
+Set these environment variables in production:
+- DJANGO_SECRET_KEY: a long random string
+- DJANGO_DEBUG: False
+- DJANGO_ALLOWED_HOSTS: your domain, comma separated
