@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Django: local DB, uploads, collected static, logs
+db.sqlite3
+db.sqlite3-journal
+*.sqlite3
+*.log
+media/
+staticfiles/
+local_settings.py
+
+# Sensitive data (ID card images, user dumps with password hashes)
+private_media/
+data.json
+
+# Secrets / environment
+.env
+.env.*
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
