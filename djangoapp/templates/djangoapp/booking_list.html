@@ -1,0 +1,45 @@
+{% extends "djangoapp/base.html" %}
+{% load static %}
+{% block content %}
+<h1>Lab Bookings</h1>
+<p id="ajax-status" class="ajax-status" aria-live="polite"></p>
+
+<div class="table-wrap">
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Name</th><th>Date</th><th>Slots</th><th>Purpose</th><th>Students</th><th>Actions</th>
+    </tr>
+  </thead>
+  <tbody data-empty-text="No bookings available">
+  {% for b in bookings %}
+    <tr data-row>
+      <td>{{ b.name }}</td>
+      <td>{{ b.date }}</td>
+      <td>{{ b.slots }}</td>
+      <td>{{ b.purpose }}</td>
+      <td>{{ b.total_students }}</td>
+      <td>
+        {% if user_profile.is_manager %}<a href="{% url 'update_booking' b.id %}">Edit</a>{% endif %}
+        {% if user_profile.is_manager %}
+        <form method="post" action="{% url 'delete_booking' b.id %}" style="display:inline" data-ajax-delete
+              onsubmit="return confirm('Delete this booking?');">
+          {% csrf_token %}
+          <button type="submit">Delete</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="6">No bookings available</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<div class="actions">
+  <a class="btn" href="{% url 'lab_book' %}">New booking</a>
+  <a class="btn" href="{% url 'previous_bookings' %}">Previous bookings</a>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'djangoapp/ajax.js' %}"></script>{% endblock %}

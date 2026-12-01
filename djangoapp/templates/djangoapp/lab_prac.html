@@ -1,0 +1,76 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lab Class and Equipment Management System</title>
+    <link rel="stylesheet" href="{% static 'djangoapp/style.css' %}">
+</head>
+<body>
+
+<header class="site-header">
+    <div class="bar">
+        <a href="{% url 'lab_prac' %}" class="brand">Lab Booking</a>
+        <nav>
+            <ul>
+                <li><a href="{% url 'lab_prac' %}">Home</a></li>
+                <li><a href="{% url 'lab_book' %}">Lab Booking</a></li>
+                <li><a href="{% url 'lab_equip' %}">Equipment Booking</a></li>
+                <li><a href="{% url 'lab_rules' %}">Lab Rules</a></li>
+                {% include "djangoapp/_auth_links.html" %}
+            </ul>
+        </nav>
+    </div>
+</header>
+
+<main>
+    {% include "djangoapp/_messages.html" %}
+    {% if user.is_authenticated %}
+    <ul class="messages">
+        <li>
+            Welcome, <b>{{ user.get_full_name|default:user.username }}</b>!
+            You have opened this page {{ home_visits }} time{{ home_visits|pluralize }} since you logged in (kept in your session).
+            {% if last_visit %}Your previous visit was on {{ last_visit|date:"j M Y, H:i" }} (kept in a browser cookie).{% endif %}
+        </li>
+    </ul>
+    {% endif %}
+    <h1>Lab Equipment and Class Booking</h1>
+
+    <article>
+        <h2>Book - Borrow - Return</h2>
+        <p>
+            This web page helps <b>students and professors</b> request extra lab hours and borrow lab equipment.
+            It is strictly for students and faculty of the university, and you must log in with <b>valid credentials</b>.
+            Bookings can only be made for verified students; any mediator services are considered illegal under the
+            <a href="{% url 'lab_rules' %}">Lab Rules &amp; Regulations</a>.
+            For any doubts or concerns, contact the people listed below during class working hours.
+        </p>
+
+        <div class="gallery">
+            <img src="{% static 'djangoapp/images/imagescomp.jfif' %}" alt="Computer Lab Facility">
+            <img src="{% static 'djangoapp/images/images.jfif' %}" alt="Research Lab Equipment">
+        </div>
+
+        <div class="actions">
+            <a class="btn "href="{% url 'lab_book' %}">Book lab hours</a>
+            <a class="btn btn-outline" href="{% url 'lab_equip' %}">Borrow equipment</a>
+        </div>
+    </article>
+
+    <article>
+        <h3>Contact Details</h3>
+        <ul class="contact">
+            <li>labasst.university.in</li>
+            <li>+91 236363383</li>
+            <li>+91 243535465</li>
+        </ul>
+    </article>
+</main>
+
+<footer class="site-footer">
+    <small>&copy; Lab Project. Made for University purposes @2648024 Booking Management</small>
+</footer>
+
+</body>
+</html>

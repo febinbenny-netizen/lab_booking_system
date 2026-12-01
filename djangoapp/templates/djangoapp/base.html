@@ -1,0 +1,47 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lab Booking</title>
+    <link rel="stylesheet" href="{% static 'djangoapp/style.css' %}">
+</head>
+{% block scripts %}{% endblock %}
+<body>
+<header class="site-header">
+    <div class="bar">
+        <a href="{% url 'lab_prac' %}" class="brand">Lab Booking</a>
+        <nav>
+            <ul>
+                <li><a href="{% url 'lab_prac' %}">Home</a></li>
+                <li><a href="{% url 'lab_book' %}">Lab Booking</a></li>
+                <li><a href="{% url 'lab_equip' %}">Equipment Booking</a></li>
+                <li><a href="{% url 'booking_list' %}">{% if user_profile.is_manager %}All{% else %}My{% endif %} Class Bookings</a></li>
+                <li><a href="{% url 'equipment_request_list' %}">{% if user_profile.is_manager %}All{% else %}My{% endif %} Equipment Requests</a></li>
+                {% if user.is_authenticated %}<li><a href="{% url 'previous_bookings' %}">Previous Bookings</a></li>{% endif %}
+                {% if user_profile.is_manager %}<li><a href="{% url 'equipment_returns' %}">Equipment Returns</a></li>{% endif %}
+                <li><a href="{% url 'lab_rules' %}">Lab Rules</a></li>
+                {% if user_profile.is_manager %}<li><a href="{% url 'id_card_list' %}">ID Cards</a></li>
+                {% elif user.is_authenticated %}<li><a href="{% url 'upload_id_card' %}">My ID Card</a></li>{% endif %}
+                {% include "djangoapp/_auth_links.html" %}
+            </ul>
+        </nav>
+    </div>
+</header>
+
+<main>
+    {% if messages %}
+      <ul class="messages">
+        {% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+    <small>&copy; Lab Project. Made for University purposes @2648024 Booking Management</small>
+</footer>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,105 @@
+{% extends "djangoapp/base.html" %}
+{% load static %}
+{% block content %}
+<h1>Update Lab Booking</h1>
+<p class="page-intro">Slots that clash with a regular class are disabled and cannot be saved.</p>
+
+<article>
+    <h2>Regular Class Timetable</h2>
+    <div class="table-wrap">
+        <table class="timetable">
+            <thead>
+                <tr><th>Time</th>{% for d in days %}<th>{{ d }}</th>{% endfor %}</tr>
+            </thead>
+            <tbody>
+            {% for row in timetable %}
+                <tr>
+                    <td>{{ row.label }}</td>
+                    {% for course in row.cells %}
+                        {% if course %}<td class="busy">{{ course }}</td>
+                        {% else %}<td class="free">EMPTY SLOT</td>{% endif %}
+                    {% endfor %}
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <ul class="legend">
+        <li class="l-busy">Class in session</li>
+        <li class="l-free">Free slot</li>
+    </ul>
+</article>
+
+<form name="lab-booking" method="post">
+    {% csrf_token %}
+
+    <fieldset>
+        <legend>Details</legend>
+        <div class="fields">
+            <div class="field">
+                <label for="name">Name</label>
+                <input type="text" name="name" id="name" value="{{ booking.name }}" required>
+            </div>
+            <div class="field">
+                <label for="email">College email ID</label>
+                <input type="email" name="email" id="email" value="{{ booking.email }}" required>
+            </div>
+            <div class="field">
+                <label for="role">Role</label>
+                <input type="text" name="role" id="role" value="{{ booking.role }}" required>
+            </div>
+            <div class="field">
+                <label for="purpose">Purpose</label>
+                <select name="purpose" id="purpose">
+                    <option value="class"   {% if booking.purpose == "class" %}selected{% endif %}>Class</option>
+                    <option value="exam"    {% if booking.purpose == "exam" %}selected{% endif %}>Exam</option>
+                    <option value="project" {% if booking.purpose == "project" %}selected{% endif %}>Project</option>
+                </select>
+            </div>
+        </div>
+    </fieldset>
+
+    <fieldset>
+        <legend>Class Timing</legend>
+        <div class="fields">
+            <div class="field">
+                <label for="students">Total students</label>
+                <input type="number" name="total_students" id="students" min="1" max="60"
+                       value="{{ booking.total_students }}" required>
+            </div>
+            <div class="field">
+                <label for="department">Department</label>
+                <select name="department" id="department">
+                    <option value="Computer Science" {% if booking.department == "Computer Science" %}selected{% endif %}>Computer Science</option>
+                    <option value="Stat" {% if booking.department == "Stat" %}selected{% endif %}>Statistics</option>
+                    <option value="DS" {% if booking.department == "DS" %}selected{% endif %}>Data Science</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="date">Date</label>
+                <input type="date" name="date" id="date" value="{{ booking.date|date:'Y-m-d' }}" required>
+            </div>
+        </div>
+    </fieldset>
+
+    <fieldset>
+        <legend>Booking Slots</legend>
+        <div class="chips">
+            {% for s in slots %}
+                <label {% if s in busy %}class="is-busy"{% endif %}>
+                    <input type="checkbox" name="slots" value="{{ s }}"
+                           {% if s in selected and s not in busy %}checked{% endif %}
+                           {% if s in busy %}disabled{% endif %}> {{ s }}
+                </label>
+            {% endfor %}
+        </div>
+    </fieldset>
+
+    <button type="submit">Update booking</button>
+    <a class="btn btn-outline" href="{% url 'booking_list' %}">Cancel</a>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'djangoapp/script.js' %}"></script>
+{% endblock %}

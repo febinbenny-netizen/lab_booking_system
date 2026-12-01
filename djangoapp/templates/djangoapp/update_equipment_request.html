@@ -1,0 +1,118 @@
+{% extends "djangoapp/base.html" %}
+{% load static %}
+{% block content %}
+<h1>Update Equipment Request</h1>
+
+<article>
+    <h2>Regular Class Timetable</h2>
+    <div class="table-wrap">
+        <table class="timetable">
+            <thead>
+                <tr><th>Time</th>{% for d in days %}<th>{{ d }}</th>{% endfor %}</tr>
+            </thead>
+            <tbody>
+            {% for row in timetable %}
+                <tr>
+                    <td>{{ row.label }}</td>
+                    {% for course in row.cells %}
+                        {% if course %}<td class="busy">{{ course }}</td>
+                        {% else %}<td class="free">EQP AVL</td>{% endif %}
+                    {% endfor %}
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <ul class="legend">
+        <li class="l-busy">Class in session</li>
+        <li class="l-free">Equipment available (EQP AVL)</li>
+    </ul>
+</article>
+
+<form name="equipment-booking" method="post">
+    {% csrf_token %}
+
+    <fieldset>
+        <legend>Details</legend>
+        <div class="fields">
+            <div class="field">
+                <label for="name">Name</label>
+                <input type="text" name="name" id="name" value="{{ req.name }}" required>
+            </div>
+            <div class="field">
+                <label for="email">College email ID</label>
+                <input type="email" name="email" id="email" value="{{ req.email }}" required>
+            </div>
+            <div class="field">
+                <label for="role">Role</label>
+                <input type="text" name="role" id="role" value="{{ req.role }}" required>
+            </div>
+            <div class="field">
+                <label for="purpose">Purpose</label>
+                <select name="purpose" id="purpose">
+                    <option value="class"   {% if req.purpose == "class" %}selected{% endif %}>Class</option>
+                    <option value="exam"    {% if req.purpose == "exam" %}selected{% endif %}>Exam</option>
+                    <option value="project" {% if req.purpose == "project" %}selected{% endif %}>Project</option>
+                </select>
+            </div>
+        </div>
+    </fieldset>
+
+    <fieldset>
+        <legend>Borrowing Timing</legend>
+        <div class="fields">
+            <div class="field">
+                <label for="department">Department</label>
+                <select name="department" id="department">
+                    <option value="Computer Science" {% if req.department == "Computer Science" %}selected{% endif %}>Computer Science</option>
+                    <option value="Stat" {% if req.department == "Stat" %}selected{% endif %}>Statistics</option>
+                    <option value="DS" {% if req.department == "DS" %}selected{% endif %}>Data Science</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="date">Date</label>
+                <input type="date" name="date" id="date" value="{{ req.date|date:'Y-m-d' }}" required>
+            </div>
+        </div>
+    </fieldset>
+
+    <fieldset>
+        <legend>Available Lab Equipment</legend>
+        <p class="hint">Tick the equipment you need, then enter how many of each.</p>
+        <div class="equip-list">
+        {% for item in items %}
+            <div class="equip-item">
+                <label class="equip-check">
+                    <input type="checkbox" name="equipment" value="{{ item.id }}"
+                           data-qty="qty_{{ item.id }}" {% if item.checked %}checked{% endif %}>
+                    {{ item.name }}{% if item.unavailable %} <small>(no longer available)</small>{% endif %}
+                </label>
+                <input type="number" class="qty" id="qty_{{ item.id }}" name="qty_{{ item.id }}"
+                       min="1" max="{{ item.stock }}" value="{{ item.qty }}"
+                       aria-label="Quantity of {{ item.name }}, maximum {{ item.stock }}">
+            </div>
+        {% empty %}
+            <p>No equipment available right now.</p>
+        {% endfor %}
+        </div>
+    </fieldset>
+
+    <button type="submit">Update request</button>
+    <a class="btn btn-outline" href="{% url 'equipment_request_list' %}">Cancel</a>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll('input[name="equipment"]').forEach(function (box) {
+    var qty = document.getElementById(box.dataset.qty);
+    function sync() {
+        qty.disabled = !box.checked;
+        if (!box.checked) qty.value = 1;
+    }
+    box.addEventListener("change", sync);
+    sync();
+});
+</script>
+<script src="{% static 'djangoapp/script.js' %}"></script>
+{% endblock %}

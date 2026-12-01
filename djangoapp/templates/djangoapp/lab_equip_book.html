@@ -1,0 +1,221 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Borrowing Lab Equipment | Lab Class and Equipment Management System</title>
+    <link rel="stylesheet" href="{% static 'djangoapp/style.css' %}">
+</head>
+<body>
+
+<header class="site-header">
+    <div class="bar">
+        <a href="{% url 'lab_prac' %}" class="brand">Lab Booking</a>
+        <nav>
+            <ul>
+                <li><a href="{% url 'lab_prac' %}">Home</a></li>
+                <li><a href="{% url 'lab_book' %}">Lab Booking</a></li>
+                <li><a href="{% url 'lab_equip' %}">Equipment Booking</a></li>
+                <li><a href="{% url 'lab_rules' %}">Lab Rules</a></li>
+                {% include "djangoapp/_auth_links.html" %}
+            </ul>
+        </nav>
+    </div>
+</header>
+<main>
+    {% include "djangoapp/_messages.html" %}
+    <h1>Borrowing Lab Equipment</h1>
+    <p class="page-intro">
+        The timetable shows lab hours according to class timing. Equipment can be borrowed in the slots marked available. Note that only single booking can done for per equipment. 
+    </p>
+
+    <article>
+        <h2>Regular Class Timetable</h2>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>MON</th>
+                        <th>TUE</th>
+                        <th>WED</th>
+                        <th>THU</th>
+                        <th>FRI</th>
+                        <th>SAT</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>09:00 - 09:50</td>
+                        <td class="busy">CS101</td>
+                        <td class="free">EQP AVL</td>
+                        <td class="busy">CS101</td>
+                        <td class="busy">TS101</td>
+                        <td class="free">EQP AVL</td>
+                        <td class="free">EQP AVL</td>
+                    </tr>
+                    <tr>
+                        <td>10:00 - 10:50</td>
+                        <td class="busy">CS101</td>
+                        <td class="busy">DS101</td>
+                        <td class="busy">CS101</td>
+                        <td class="busy">TS101</td>
+                        <td class="free">EQP AVL</td>
+                        <td class="free">EQP AVL</td>
+                    </tr>
+                    <tr>
+                        <td>11:00 - 11:50</td>
+                        <td class="free">EQP AVL</td>
+                        <td class="busy">DS101</td>
+                        <td class="free">EQP AVL</td>
+                        <td class="busy">TS101</td>
+                        <td class="busy">DS101</td>
+                        <td class="free">EQP AVL</td>
+                    </tr>
+                    <tr>
+                        <!-- Your original file repeated 11:00 - 11:50 here; changed to 12:00 - 12:50 -->
+                        <td>12:00 - 12:50</td>
+                        <td class="free">EQP AVL</td>
+                        <td class="busy">DS101</td>
+                        <td class="free">EQP AVL</td>
+                        <td class="free">EQP AVL</td>
+                        <td class="busy">DS101</td>
+                        <td class="free">EQP AVL</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <ul class="legend">
+            <li class="l-busy">Class in session</li>
+            <li class="l-free">Equipment available (EQP AVL)</li>
+        </ul>
+    </article>
+
+    <form name="equipment-booking" action="#" method="post">
+        {% csrf_token %}
+
+        <fieldset>
+            <legend>Details</legend>
+            <div class="fields">
+                <div class="field">
+                    <label for="name">Name</label>
+                    <input type="text" name="name" id="name" value="{{ values.name }}" required>
+                </div>
+                <div class="field">
+                    <label for="email">College email ID</label>
+                    <input type="email" name="email" id="email" placeholder="eg: name_id@university.in" value="{{ values.email }}" required>
+                </div>
+                <div class="field">
+                    <label for="role">Role</label>
+                    <input type="text" name="role" id="role" placeholder="Student/Professor" value="{{ values.role }}" required>
+                </div>
+                <div class="field">
+                    <label for="purpose">Purpose</label>
+                    <select name="purpose" id="purpose">
+                        {% for value, label in purposes %}
+                        <option value="{{ value }}"{% if value == values.purpose %} selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend>Borrowing Timing</legend>
+           
+                
+                <div class="field">
+                    <label for="department">Department</label>
+                    <select name="department" id="department">
+                        {% for value, label in departments %}
+                        <option value="{{ value }}"{% if value == values.department %} selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="date">Date</label>
+                    <input type="date" name="date" id="date" value="{{ values.date }}" required>
+                </div>
+            </div>
+        </fieldset>
+
+
+    <fieldset>
+    <legend>Available Lab Equipment</legend>
+    <p class="hint">Tick the equipment you need, then enter how many of each (up to the number in stock).</p>
+    <div class="equip-list">
+    {% for item in equipment_list %}
+        <div class="equip-item">
+            <label class="equip-check">
+                <input type="checkbox" name="equipment" value="{{ item.id }}"
+                       data-qty="qty_{{ item.id }}"{% if item.checked %} checked{% endif %}>
+                {{ item.name }} <small>({{ item.stock }} in stock)</small>
+            </label>
+            <input type="number" class="qty" id="qty_{{ item.id }}" name="qty_{{ item.id }}"
+                   min="1" max="{{ item.stock }}" value="{{ item.qty }}"{% if not item.checked %} disabled{% endif %}
+                   aria-label="Quantity of {{ item.name }}, maximum {{ item.stock }}">
+        </div>
+          {% empty %}
+          <p>No equipment available right now.</p>
+          {% endfor %}
+        </div>
+    </fieldset>
+
+        <p class="notice">
+            <b>Important notice:</b>
+            While choosing a time for borrowing lab equipment, make sure it doesn't collide with existing classes and
+            sessions. Before booking, consult the relevant authorities, including your HOD, program coordinator and
+            lab assistant, to avoid confusion. For any doubts or clarifications, contact the authorities as listed by
+            your department.
+        </p>
+
+        <label class="agree">
+            <input type="checkbox" name="agree" required>
+            <span>
+                I have read and understood the <a href="{% url 'lab_rules' %}">rules and regulations</a> before submitting
+                this form. Any violation will have serious consequences.
+            </span>
+        </label>
+
+        <button type="submit">Submit request</button>
+    </form>
+
+    <article>
+        <h3>Contact Details</h3>
+        <ul class="contact">
+            <li>labasst.university.in</li>
+            <li>+91 236363383</li>
+            <li>+91 243535465</li>
+        </ul>
+    </article>
+</main>
+
+<footer class="site-footer">
+    <small>&copy; Lab Project. Made for University purposes @2648024 Booking Management</small>
+</footer>
+<script>
+document.querySelectorAll('input[name="equipment"]').forEach(function (box) {
+    var qty = document.getElementById(box.dataset.qty);
+    function sync() {
+        qty.disabled = !box.checked;
+        if (!box.checked) qty.value = 1;
+    }
+    box.addEventListener("change", sync);
+    sync();
+});
+
+// If someone types more than the stock, pull it back to the maximum
+document.querySelectorAll('.qty').forEach(function (q) {
+    q.addEventListener("input", function () {
+        var max = parseInt(q.max, 10), v = parseInt(q.value, 10);
+        if (v > max) q.value = max;
+        if (v < 1) q.value = 1;
+    });
+});
+</script>
+<script src="{% static 'djangoapp/script.js' %}"></script>
+<script src="{% static 'djangoapp/ajax.js' %}"></script>   {# AJAX layer: must come after script.js #}
+</body>
+</html>

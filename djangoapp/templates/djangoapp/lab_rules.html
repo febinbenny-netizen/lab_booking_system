@@ -1,0 +1,98 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lab Class and Equipment | Rules &amp; Regulations</title>
+    <link rel="stylesheet" href="{% static 'djangoapp/style.css' %}">
+</head>
+<body>
+
+<header class="site-header">
+    <div class="bar">
+        <a href="{% url 'lab_prac' %}" class="brand">Lab Booking</a>
+        <nav>
+            <ul>
+                <li><a href="{% url 'lab_prac' %}">Home</a></li>
+                <li><a href="{% url 'lab_book' %}">Lab Booking</a></li>
+                <li><a href="{% url 'lab_equip' %}">Equipment Booking</a></li>
+                <li><a href="{% url 'lab_rules' %}">Lab Rules</a></li>
+                {% include "djangoapp/_auth_links.html" %}
+            </ul>
+        </nav>
+    </div>
+</header>
+
+<main>
+    <h1>Lab Rules &amp; Regulations</h1>
+    <p class="page-intro">
+        Read these rules before you book lab hours or borrow equipment.
+    </p>
+
+    <section class="rules-section">
+        <h2>Safety Rules while using equipment</h2>
+        <ol>
+            <li>Read and understand the equipment instructions before operating it.</li>
+            <li>Use equipment only for its intended purpose.</li>
+            <li>Follow the instructions given by the faculty/lab technician.</li>
+            <li>Keep hands, clothing, and other objects away from moving or heated parts.</li>
+            <li>Do not operate equipment with wet hands or near water unless specifically designed for it.</li>
+            <li>Check wires, plugs, switches, cables, and other components for visible damage before use.</li>
+            <li>Do not use damaged or malfunctioning equipment; report it immediately to the lab technician.</li>
+            <li>Never attempt to repair, open, or modify equipment without authorization.</li>
+            <li>Keep food, drinks, and personal belongings away from laboratory equipment.</li>
+            <li>Do not leave operating equipment unattended unless permitted by the instructor.</li>
+            <li>Switch off and unplug equipment after use, wherever applicable.</li>
+        </ol>
+    </section>
+
+    <section class="rules-section">
+        <h2>Booking Laboratory Hours</h2>
+        <ol>
+            <li>Extra lab hours must be booked through the authorized booking system or with permission from the laboratory supervisor.</li>
+            <li>Students should provide their name, student ID, course/class, purpose, and requested date and time.</li>
+            <li>Bookings should be made in advance and are subject to laboratory availability.</li>
+            <li>Students must arrive on time and use only the time slot assigned to them.</li>
+            <li>A booking cannot be transferred to another student without approval.</li>
+            <li>The maximum number of students allowed in a laboratory at one time must not be exceeded.</li>
+            <li>Students using the laboratory outside regular hours must follow all laboratory safety rules.</li>
+            <li>A faculty member, technician, or authorized supervisor must be present when required by laboratory policy.</li>
+        </ol>
+    </section>
+
+    <section class="rules-section">
+        <h2>Rules for Borrowing Laboratory Equipment</h2>
+        <ol>
+            <li>Equipment may be borrowed only with proper authorization.</li>
+            <li>Students must provide valid identification/student ID when required.</li>
+            <li>The borrower must record the equipment name, equipment ID/serial number, quantity, date, and expected return date.</li>
+            <li>The condition of the equipment should be checked before accepting it.</li>
+            <li>Any existing damage must be reported and recorded before borrowing.</li>
+            <li>Borrowed equipment must be used only for the approved academic/project purpose.</li>
+            <li>Equipment must not be transferred or lent to another person without permission.</li>
+            <li>The borrower is responsible for keeping the equipment safe while it is in their possession.</li>
+            <li>Equipment must not be modified, dismantled, or repaired without authorization.</li>
+            <li>Equipment should be returned by the specified deadline.</li>
+            <li>Equipment must be returned in the same condition in which it was issued, subject to normal wear and tear.</li>
+        </ol>
+    </section>
+
+    <p class="notice">
+        <b>Please note:</b>
+        Make sure you have read and clearly understood these rules and regulations before submitting a booking form.
+        Any violation will have serious consequences.
+    </p>
+
+    <div class="actions">
+        <a class="btn" href="{% url 'lab_book' %}">Book lab hours</a>
+        <a class="btn btn-outline" href="{% url 'lab_equip' %}">Borrow equipment</a>
+    </div>
+</main>
+
+<footer class="site-footer">
+    <small>&copy; Lab Project. Made for University purposes @2648024 Booking Management</small>
+</footer>
+
+</body>
+</html>

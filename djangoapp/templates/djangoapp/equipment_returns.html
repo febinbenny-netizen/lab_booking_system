@@ -1,0 +1,46 @@
+{% extends "djangoapp/base.html" %}
+{% block content %}
+<style>
+  .return-card { border: 1px solid #d5dbe1; border-radius: 8px; padding: 12px 16px; margin-bottom: 14px; }
+  .return-card .head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+  .return-card label.item { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid #eef1f4; }
+  .overdue { background: #fde2e2; color: #9b2222; padding: 2px 8px; border-radius: 10px; font-size: .8em; }
+</style>
+
+<h1>Equipment Returns</h1>
+<p>Tick each item the user has handed back, then save. Returned items go back into the inventory. When every item on a request is ticked, the request is removed from the user's list and kept in Previous Bookings.</p>
+
+{% for r in requests %}
+  <form class="return-card" method="post" action="{% url 'return_equipment' r.id %}">
+    {% csrf_token %}
+    <div class="head">
+      <div>
+        <strong>{{ r.name }}</strong> <small>({{ r.email }})</small><br>
+        <small>{{ r.department }} &middot; {{ r.purpose }} &middot; borrowed for {{ r.date }}</small>
+      </div>
+      {% if r.date < today %}<span class="overdue">Date passed, not fully returned</span>{% endif %}
+    </div>
+
+    {% for line in r.request_items.all %}
+      <label class="item">
+        <input type="checkbox" name="returned" value="{{ line.id }}" {% if line.returned %}checked{% endif %}>
+        {{ line.equipment.name }} x{{ line.quantity }}
+        {% if line.returned_at %}<small>returned {{ line.returned_at|date:"d M, H:i" }}</small>{% endif %}
+      </label>
+    {% empty %}
+      <label class="item">
+        <input type="checkbox" name="returned_all" value="1"> Everything on this request ({{ r.items }}) has been returned
+      </label>
+    {% endfor %}
+
+    <button type="submit">Save return check</button>
+  </form>
+{% empty %}
+  <p>No equipment is currently out.</p>
+{% endfor %}
+
+<div class="actions">
+  <a class="btn" href="{% url 'equipment_request_list' %}">Equipment requests</a>
+  <a class="btn" href="{% url 'previous_bookings' %}">Previous bookings</a>
+</div>
+{% endblock %}

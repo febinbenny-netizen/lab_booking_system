@@ -1,0 +1,13 @@
+{% if user.is_authenticated %}
+<li><a href="{% url 'profile' %}">My Profile</a></li>
+<li><span class="whoami">{{ user.username }} ({{ user_profile.get_role_display }})</span></li>
+<li>
+  <form method="post" action="{% url 'logout' %}" class="logout-form">
+    {% csrf_token %}
+    <button type="submit" class="link-btn">Logout</button>
+  </form>
+</li>
+{% else %}
+<li><a href="{% url 'login' %}">Login</a></li>
+<li><a href="{% url 'signup' %}">Sign up</a></li>
+{% endif %}

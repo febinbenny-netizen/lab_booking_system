@@ -1,0 +1,53 @@
+{% extends "djangoapp/base.html" %}
+
+{% block content %}
+<style>
+  .pe-wrap { max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
+  .pe-card { background: #fff; border: 1px solid #e3e6ea; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.25rem; }
+  .pe-card h3 { margin: 0 0 1rem; font-size: 1rem; color: #555; }
+  .pe-field { margin-bottom: 1rem; }
+  .pe-field label { display: block; font-weight: 600; margin-bottom: .25rem; }
+  .pe-field input { width: 100%; padding: .5rem .65rem; border: 1px solid #c9ced6; border-radius: 8px; box-sizing: border-box; }
+  .pe-error { color: #c0392b; font-size: .85rem; margin-top: .25rem; }
+  .pe-readonly { color: #777; font-size: .9rem; margin-bottom: 1rem; }
+  .pe-btn { padding: .55rem 1.1rem; border-radius: 8px; border: 0; background: #2f5bea; color: #fff; cursor: pointer; }
+  .pe-btn.secondary { background: #eef0f3; color: #333; text-decoration: none; display: inline-block; }
+</style>
+
+<div class="pe-wrap">
+  <h2>Edit profile</h2>
+  <form method="post" novalidate>
+    {% csrf_token %}
+
+    <div class="pe-card">
+      <h3>Account details</h3>
+      <p class="pe-readonly">
+        Username: <strong>{{ user.username }}</strong> &middot;
+        Role: <strong>{% if user.is_superuser %}Superuser{% else %}{{ user_profile.get_role_display }}{% endif %}</strong>
+        (these cannot be changed here)
+      </p>
+      {% for field in form %}
+        <div class="pe-field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% for error in field.errors %}<div class="pe-error">{{ error }}</div>{% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="pe-card">
+      <h3>Administrator details</h3>
+      {% for field in admin_form %}
+        <div class="pe-field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% for error in field.errors %}<div class="pe-error">{{ error }}</div>{% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+
+    <button type="submit" class="pe-btn">Save changes</button>
+    <a href="{% url 'profile' %}" class="pe-btn secondary">Cancel</a>
+  </form>
+</div>
+{% endblock %}

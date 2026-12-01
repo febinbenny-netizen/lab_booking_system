@@ -1,0 +1,52 @@
+{% extends "djangoapp/base.html" %}
+{% block content %}
+<h1>Submitted ID Cards</h1>
+
+<form method="get" class="filter-form">
+  <input type="text" name="q" value="{{ q }}" placeholder="Search name, username, email, department">
+  <select name="role">
+    <option value="">All roles</option>
+    {% for value, label in roles %}
+      <option value="{{ value }}" {% if value == selected_role %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Filter</button>
+</form>
+
+<div class="table-wrap">
+<table class="data-table">
+  <thead>
+    <tr><th>Photo</th><th>User</th><th>Role</th><th>Department</th><th>Uploaded</th><th>Actions</th></tr>
+  </thead>
+  <tbody>
+  {% for p in profiles %}
+    <tr>
+      <td>
+        <a href="{% url 'id_card_file' p.id %}" target="_blank">
+          <img class="id-thumb" src="{% url 'id_card_file' p.id %}" alt="ID card of {{ p.user.username }}" loading="lazy">
+        </a>
+      </td>
+      <td>{{ p.user.first_name|default:p.user.username }}<br><small>{{ p.user.username }} &middot; {{ p.user.email }}</small></td>
+      <td>{{ p.get_role_display }}</td>
+      <td>{{ p.department|default:"-" }}</td>
+      <td>{{ p.id_card_uploaded_at|default:"-" }}</td>
+      <td>
+        <a class="btn btn-outline btn-sm" href="{% url 'id_card_file' p.id %}" target="_blank">View</a>
+        <a class="btn btn-sm" href="{% url 'id_card_file' p.id %}?download=1">Download</a>
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="6">No ID cards found.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+{% if pending %}
+<div class="pending-box">
+  <strong>{{ pending|length }} account{{ pending|length|pluralize }} without an ID card</strong>
+  (they are redirected to the upload page when they log in):
+  {% for p in pending %}{{ p.user.username }}{% if not forloop.last %}, {% endif %}{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "djangoapp/base.html" %}
+{% block content %}
+<div class="auth-card">
+<h1>Login</h1>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <label class="agree">
+    <input type="checkbox" name="remember_username"{% if remember_checked %} checked{% endif %}>
+    <span>Remember my username on this device</span>
+  </label>
+  <input type="hidden" name="next" value="{{ next }}">
+  <button type="submit">Login</button>
+</form>
+<p class="auth-links">
+  <a href="{% url 'signup' %}">Create Account</a><br>
+  <a href="{% url 'password_reset' %}">Forgot Password?</a>
+</p>
+</div>
+{% endblock %}

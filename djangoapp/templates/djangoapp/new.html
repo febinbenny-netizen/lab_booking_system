@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Sign Up</title>
+</head>
+<body>
+    <h2>User Credientials</h2>
+  <form id="form">
+    <input type="text" id="username" placeholder="Username" required><br><br>
+    <input type="password" id="password" placeholder="Password" required><br><br>
+    <input type="password" id="confirm" placeholder="Confirm password" required><br><br>
+    <button type="submit">Submit</button>
+    <p id="msg" style="color:red"></p>
+  </form>
+
+  <script>
+    document.getElementById("form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const pw = document.getElementById("password").value;
+      const confirm = document.getElementById("confirm").value;
+      const msg = document.getElementById("msg");
+      msg.textContent = pw !== confirm ? "Passwords do not match!" : "";
+      if (pw === confirm) alert("Success!");
+    });
+  </script>
+</body>
+</html>

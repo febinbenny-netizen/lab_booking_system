@@ -1,0 +1,36 @@
+{% extends "djangoapp/base.html" %}
+{% block content %}
+<div class="auth-card">
+<h1>ID Card Verification</h1>
+{% if not had_card %}
+<p class="page-intro"><strong>Uploading a photo of your ID card is compulsory</strong> before you can book labs or equipment.</p>
+{% else %}
+<p class="page-intro">Your ID card is on file. You can replace it below.</p>
+<img class="id-preview" src="{% url 'id_card_file' card_profile.id %}" alt="Your current ID card">
+{% endif %}
+
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <img id="preview" class="id-preview" alt="Selected photo preview" hidden>
+  <button type="submit">{% if had_card %}Replace ID Card{% else %}Upload ID Card{% endif %}</button>
+</form>
+<p class="auth-links">Only lab administrators can view your ID card.</p>
+</div>
+
+<script>
+  // Convenience only - the real validation happens on the server.
+  var input = document.getElementById("id_id_card_photo");
+  var preview = document.getElementById("preview");
+  input.addEventListener("change", function () {
+    var file = input.files[0];
+    if (!file) { preview.hidden = true; return; }
+    if (file.size > 2 * 1024 * 1024) {
+      alert("Image size must not exceed 2 MB.");
+      input.value = ""; preview.hidden = true; return;
+    }
+    preview.src = URL.createObjectURL(file);
+    preview.hidden = false;
+  });
+</script>
+{% endblock %}
