@@ -93,6 +93,7 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
 # ID card photos are stored here, NOT under MEDIA_ROOT/MEDIA_URL, and are only
 # served through the permission-checked `id_card_file` view.
